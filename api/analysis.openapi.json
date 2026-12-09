@@ -1,0 +1,415 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ВышBuild — внутренний Analysis",
+    "version": "1.0.0",
+    "description": "Отчёты сохраняются отдельно от файлов и метаданных Gateway. Повторный запрос с тем же id и метаданными возвращает прежний отчёт."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8082"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Проверка доступности процесса",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успешный ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analyze": {
+      "post": {
+        "summary": "Прочитать файл из Store, проверить и сохранить отчёт",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешный ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Объект не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Тело HTTP-запроса превышает лимит",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка хранения или приложения",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Некорректный ответ зависимого сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Сервис недоступен или не ответил вовремя",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Зависимый сервис вернул таймаут",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/{submission_id}": {
+      "get": {
+        "summary": "Получить отчёт",
+        "parameters": [
+          {
+            "name": "submission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "example": "0123456789abcdef0123456789abcdef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Объект не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка хранения или приложения",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assignments/{assignment_id}/reports": {
+      "get": {
+        "summary": "Отчёты задания",
+        "parameters": [
+          {
+            "name": "assignment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "До 128 байт UTF-8; символы /, обратная косая черта, ? и # запрещены.",
+              "example": "dz3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка хранения или приложения",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "submission_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "example": "0123456789abcdef0123456789abcdef"
+          },
+          "state_saved": {
+            "type": "boolean",
+            "description": "Удалось ли сохранить итоговый статус failed."
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "required": [
+          "submission_id",
+          "student_id",
+          "assignment_id",
+          "artifact_id",
+          "created_at",
+          "status",
+          "passed",
+          "size_bytes",
+          "rule",
+          "details"
+        ],
+        "properties": {
+          "submission_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "example": "0123456789abcdef0123456789abcdef"
+          },
+          "student_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Непустое значение до 128 байт UTF-8 без управляющих символов."
+          },
+          "assignment_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "До 128 байт UTF-8; символы /, обратная косая черта, ? и # запрещены.",
+            "example": "dz3"
+          },
+          "artifact_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "example": "0123456789abcdef0123456789abcdef"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10485760
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "cpp_main",
+              "non_empty"
+            ],
+            "example": "cpp_main",
+            "description": "cpp_main: поиск определения int main вне комментариев и литералов. non_empty сохранён для отчётов предыдущей версии."
+          },
+          "details": {
+            "type": "string"
+          }
+        }
+      },
+      "AnalysisRequest": {
+        "type": "object",
+        "required": [
+          "submission_id",
+          "student_id",
+          "assignment_id",
+          "artifact_id"
+        ],
+        "properties": {
+          "submission_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "example": "0123456789abcdef0123456789abcdef"
+          },
+          "student_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Непустое значение до 128 байт UTF-8 без управляющих символов."
+          },
+          "assignment_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "До 128 байт UTF-8; символы /, обратная косая черта, ? и # запрещены.",
+            "example": "dz3"
+          },
+          "artifact_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "example": "0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "ReportList": {
+        "type": "object",
+        "required": [
+          "assignment_id",
+          "reports"
+        ],
+        "properties": {
+          "assignment_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "До 128 байт UTF-8; символы /, обратная косая черта, ? и # запрещены.",
+            "example": "dz3"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Report"
+            }
+          }
+        }
+      }
+    }
+  }
+}

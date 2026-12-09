@@ -1,0 +1,6 @@
+build*
+data
+.git
+*.pdf
+**/__pycache__
+*.log

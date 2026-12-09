@@ -1,0 +1,245 @@
+{
+  "info": {
+    "name": "ВышBuild — Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Проверка C++-файлов на наличие определения int main. Выберите examples/hello.cpp, examples/empty.txt и examples/no_main.cpp в запросах загрузки. Id успешной сдачи сохраняются автоматически."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "assignment_id",
+      "value": "dz3"
+    },
+    {
+      "key": "student_id",
+      "value": "student-1"
+    },
+    {
+      "key": "submission_id",
+      "value": ""
+    },
+    {
+      "key": "artifact_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Доступность Gateway",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "02 · Работа с main",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student_id",
+              "value": "{{student_id}}",
+              "type": "text"
+            },
+            {
+              "key": "assignment_id",
+              "value": "{{assignment_id}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "examples/hello.cpp"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set(\"submission_id\", data.submission.id);",
+              "  pm.collectionVariables.set(\"artifact_id\", data.submission.artifact_id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Пустая работа — отрицательный отчёт",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student_id",
+              "value": "{{student_id}}",
+              "type": "text"
+            },
+            {
+              "key": "assignment_id",
+              "value": "{{assignment_id}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "examples/empty.txt"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set(\"submission_id\", data.submission.id);",
+              "  pm.collectionVariables.set(\"artifact_id\", data.submission.artifact_id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Метаданные сдачи",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/submissions/{{submission_id}}"
+      }
+    },
+    {
+      "name": "05 · Отчёт сдачи",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/submissions/{{submission_id}}/report"
+      }
+    },
+    {
+      "name": "06 · Отчёты и сводка",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/assignments/{{assignment_id}}/reports"
+      }
+    },
+    {
+      "name": "07 · История попыток",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/assignments/{{assignment_id}}/submissions"
+      }
+    },
+    {
+      "name": "08 · Скачать артефакт",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/artifacts/{{artifact_id}}"
+      }
+    },
+    {
+      "name": "09 · Ошибка: файл отсутствует",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student_id",
+              "value": "{{student_id}}",
+              "type": "text"
+            },
+            {
+              "key": "assignment_id",
+              "value": "{{assignment_id}}",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 · Ошибка: некорректный id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/submissions/invalid-id"
+      }
+    },
+    {
+      "name": "11 · Работа без main — отрицательный отчёт",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student_id",
+              "value": "{{student_id}}",
+              "type": "text"
+            },
+            {
+              "key": "assignment_id",
+              "value": "{{assignment_id}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "examples/no_main.cpp"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  pm.test(\"Completed with negative cpp_main report\", () => {",
+              "    pm.expect(data.submission.status).to.eql(\"completed\");",
+              "    pm.expect(data.report.rule).to.eql(\"cpp_main\");",
+              "    pm.expect(data.report.passed).to.eql(false);",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
